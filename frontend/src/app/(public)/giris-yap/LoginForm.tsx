@@ -1,0 +1,95 @@
+"use client"
+
+import axiosGuest from "@/axios/axiosGuest"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import AuthContext from "@/contexts/AuthContext"
+import { loginValidation } from "@/validations/loginValidation"
+import { useFormik } from "formik"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useContext } from "react"
+import { toast } from "react-toastify"
+
+export default function LoginForm() {
+    const router = useRouter();
+    const { getUser } = useContext(AuthContext)
+    const { handleSubmit, handleChange, setErrors, values, errors } = useFormik({
+        initialValues: {
+            email: '',
+            password: ''
+        },
+        validationSchema: loginValidation,
+        validateOnChange: false, 
+        validateOnBlur: false,
+        onSubmit: async values => {
+            try{
+                const res = await axiosGuest.post('/auth/login', values)
+                localStorage.setItem('auth_token', res.data.token)
+                await getUser()
+                toast.success('Giriş başarılı')
+                setTimeout(() => {
+                    router.push('/')
+                }, 1200)
+            }catch(err: any){
+                console.log('err', err)
+                if(err.status === 422){
+                    setErrors(err.response.data.errors)
+                }else if(err.status === 401){
+                    toast.error('E-posta veya parola hatalı')
+                }else{
+                    toast.error('Bir hata oluştu')
+                }
+                console.error('Error:', err)
+            }
+        }
+    })
+
+    return (
+        <form id="login-form" onSubmit={handleSubmit}>
+            <div className="flex flex-col gap-6">
+                {/* email */}
+                <div className="grid gap-2">
+                    <Label htmlFor="email">E-posta:</Label>
+                    <Input
+                        id="email"
+                        type="email"
+                        name="email"
+                        onChange={handleChange}
+                        value={values.email}
+                        required
+                    />
+                    { errors.email && (
+                        <p className="text-sm text-red-600">{errors.email}</p>
+                    ) }
+                </div>
+
+                {/* password */}
+                <div className="grid gap-2">
+                    <Label htmlFor="password">Parola:</Label>
+                    <Input 
+                        id="password" 
+                        type="password" 
+                        name="password"
+                        onChange={handleChange}
+                        value={values.password}
+                        required 
+                    />
+                    { errors.password && (
+                        <p className="text-sm text-red-600">{errors.password}</p>
+                    ) }
+                </div>
+
+                <div className="flex flex-col gap-2">
+                    <Button type="submit" form="login-form" className="w-full">
+                        Giriş Yap
+                    </Button>
+                    <Button variant="outline" className="w-full" asChild>
+                        <Link href="/kayit-ol">Kayıt Ol'a git</Link>
+                    </Button>
+                </div>
+            </div>
+        </form>
+    )
+}
