@@ -13,7 +13,6 @@ export default function AuthState({ children }: { children: React.ReactNode }) {
     let token = localStorage.getItem("auth_token");
     if (!token) return;
     try {
-      token = JSON.parse(token);
       console.log('log 1', token);
       const res = await axiosGuest.get("/user", {
         headers: { Authorization: `Bearer ${token}` },
@@ -26,8 +25,13 @@ export default function AuthState({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const logout = async () => {
+    localStorage.removeItem("auth_token");
+    dispatch({ type: "LOGOUT" });
+  }
+
   return (
-    <AuthContext.Provider value={{ user: state.user, getUser }}>
+    <AuthContext.Provider value={{ user: state.user, getUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

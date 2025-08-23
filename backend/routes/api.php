@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -28,4 +29,8 @@ Route::prefix('/auth')->controller(AuthController::class)->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', 'logout');
     });
+});
+
+Route::prefix('/admin')->middleware(['auth:sanctum', 'admin'])->group(function() {
+    Route::resource('categories', CategoryController::class);
 });

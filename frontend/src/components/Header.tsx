@@ -1,14 +1,22 @@
 "use client"
 
-import { useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import Link from "next/link"
 import { Search, Menu, X, ChevronDown, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import AuthContext from "@/contexts/AuthContext"
 
 export default function Header() {
+  const { user, getUser } = useContext(AuthContext)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  useEffect(() => {
+    (async () => {
+      await getUser()
+    })()
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -65,12 +73,34 @@ export default function Header() {
 
           {/* Auth Buttons */}
           <div className="hidden md:flex items-center space-x-3">
-            <Button variant="ghost" asChild>
-              <Link href="/giris-yap">Giriş Yap</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/kayit-ol">Kayıt Ol</Link>
-            </Button>
+            { user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center space-x-1 text-foreground hover:text-primary transition-colors">
+                  <span>{user.username}</span>
+                  <ChevronDown className="h-4 w-4" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem>
+                    <Link href="/admin">Admin Panel</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <Link href="/services/development">Geliştirme</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <span className="cursor-pointer text-red-600" onClick={() => console.log('logout')}>Çıkış Yap</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link href="/giris-yap">Giriş Yap</Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/kayit-ol">Kayıt Ol</Link>
+                </Button>
+              </>
+            ) }
           </div>
 
           {/* Mobile Menu Button */}
@@ -115,7 +145,7 @@ export default function Header() {
                       className="block text-muted-foreground hover:text-primary transition-colors py-1"
                       onClick={() => setIsMenuOpen(false)}
                     >
-                      Web Tasarım
+                      Admin Panel
                     </Link>
                     <Link
                       href="/services/development"
@@ -145,17 +175,47 @@ export default function Header() {
 
               {/* Mobile Auth Buttons */}
               <div className="flex flex-col space-y-3 pt-4 border-t">
-                <Button variant="ghost" asChild className="justify-start">
-                  <Link href="/login" onClick={() => setIsMenuOpen(false)}>
-                    <User className="h-4 w-4 mr-2" />
-                    Giriş Yap
-                  </Link>
-                </Button>
-                <Button asChild>
-                  <Link href="/register" onClick={() => setIsMenuOpen(false)}>
-                    Kayıt Ol
-                  </Link>
-                </Button>
+                { user ? (
+                  <div className="space-y-2">
+                    <span className="text-foreground font-medium">{user.username}</span>
+                    <div className="pl-4 space-y-2">
+                      <Link
+                        href="/services/web-design"
+                        className="block text-muted-foreground hover:text-primary transition-colors py-1"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        Web Tasarım
+                      </Link>
+                      <Link
+                        href="/services/development"
+                        className="block text-muted-foreground hover:text-primary transition-colors py-1"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        Geliştirme
+                      </Link>
+                      <span
+                        className="block text-muted-foreground hover:text-primary transition-colors py-1 text-red-600 cursor-pointer"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        Çıkış Yap
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <Button variant="ghost" asChild className="justify-start">
+                      <Link href="/login" onClick={() => setIsMenuOpen(false)}>
+                        <User className="h-4 w-4 mr-2" />
+                        Giriş Yap
+                      </Link>
+                    </Button>
+                    <Button asChild>
+                      <Link href="/register" onClick={() => setIsMenuOpen(false)}>
+                        Kayıt Ol
+                      </Link>
+                    </Button>
+                  </>
+                ) }
               </div>
             </div>
           </div>

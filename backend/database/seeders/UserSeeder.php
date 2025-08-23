@@ -17,7 +17,8 @@ class UserSeeder extends Seeder
             [
                 'username' => 'Admin1',
                 'email' => 'admin@gmail.com',
-                'password' => bcrypt('admin1')
+                'password' => bcrypt('admin1'),
+                'role' => 'admin'
             ]
         ];
 
